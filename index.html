@@ -1319,6 +1319,7 @@ const CALCS=[
  f:v=>{const lam=1.54/v.f,fr=77000/(v.d*v.lines*v.fz),rt=v.d*13;return{val:fmt(fr,0),unit:"frames/s",tag:fr<30?["Low temporal resolution","warn"]:["OK for 2D","ok"],steps:`λ = 1.54 ÷ ${v.f} = ${fmt(lam,2)} mm\nRound trip to ${v.d} cm = ${rt} µs (13 µs/cm)\nMax PRF = 77,000 ÷ ${v.d} = ${fmt(77000/v.d,0)} Hz\nFrame rate = 77,000 ÷ (${v.d} × ${v.lines} × ${v.fz}) = ${fmt(fr,1)} fps\nAttenuation (round trip) = 0.5 × ${v.f} × ${v.d*2} = ${fmt(v.f*v.d,0)} dB`}}}
 ];
 /* ---------- progress store ---------- */
+const bear=(t,el,n)=>{try{window.RCSBear&&window.RCSBear.react(t,el,n)}catch(e){}};
 const LS_KEY="rcs-echo-lab-v1";
 let S={notes:{},cards:{},quiz:{},exam:"",runs:[],updated:0};
 try{const raw=localStorage.getItem(LS_KEY);if(raw)S=Object.assign(S,JSON.parse(raw))}catch(e){}
@@ -1348,7 +1349,7 @@ let current="";
 function renderSim(m,h){const go=()=>{if(current==="sim")window.RCSSim.render(m,h)};if(window.RCSSim)return go();
  m.innerHTML='<section class="view"><p role="status">Loading Sim Lab… 載入中…</p></section>';
  const ld=src=>new Promise((res,rej)=>{const s=document.createElement("script");s.src=src;s.onload=res;s.onerror=()=>rej(new Error(src));document.head.appendChild(s)});
- ld("formulas.js?v=1").then(()=>ld("sim.js?v=1")).then(go).catch(e=>{m.innerHTML='<section class="view"><p role="alert">Sim Lab failed to load ('+e.message+'). Check your connection and reload.</p></section>'})}
+ ld("formulas.js?v=1").then(()=>ld("sim.js?v=2")).then(go).catch(e=>{m.innerHTML='<section class="view"><p role="alert">Sim Lab failed to load ('+e.message+'). Check your connection and reload.</p></section>'})}
 function route(){let h=(location.hash||"#dash").slice(1);let v=h.split("-")[0];if(!VIEWS_R[v]){v="dash"}
  const main=$("#main");if(v!==current||!main.firstChild||(v==="sim"&&h!==window.__simH)){current=v;if(v==="sim")window.__simH=h;main.innerHTML="";VIEWS_R[v](main,h);window.scrollTo(0,0)}
  $$(".nav a").forEach(a=>a.toggleAttribute("aria-current",a.dataset.v===v||(a.dataset.also||"").split(" ").includes(v))&&a.setAttribute("aria-current","page"))}
@@ -1407,7 +1408,7 @@ function renderNotes(m,h){const parts=h.split("-");let dom=parts[1]&&NOTES[parts
  <div class="row">${(()=>{const i=DOMAINS.findIndex(x=>x.id===dom);const nx=DOMAINS[(i+1)%DOMAINS.length];return`<a class="btn" href="#quiz-${dom}">Quiz this domain</a><a class="btn primary" href="#notes-${nx.id}">Next: ${nx.short} →</a>`})()}</div></section>`;
  $$(".widget",m).forEach(w=>WIDGETS[w.dataset.w]&&WIDGETS[w.dataset.w](w));
  $$('input[type=checkbox][data-sec]',m).forEach(c=>c.addEventListener("change",()=>{if(c.checked)S.notes[c.dataset.sec]=Date.now();else delete S.notes[c.dataset.sec];save();
-  const a=$(`.toc a[data-sec="${c.dataset.sec}"]`,m);const s=secs.find(x=>x.id===c.dataset.sec);a.classList.toggle("done",c.checked);a.textContent=(c.checked?"✓ ":"")+s.t}));
+  const a=$(`.toc a[data-sec="${c.dataset.sec}"]`,m);const s=secs.find(x=>x.id===c.dataset.sec);a.classList.toggle("done",c.checked);a.textContent=(c.checked?"✓ ":"")+s.t;if(c.checked)bear(secs.every(x=>S.notes[x.id])?"party":"tick")}));
  $$(".toc a",m).forEach(a=>a.addEventListener("click",e=>{e.preventDefault();const t=document.getElementById(a.dataset.sec);t&&t.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"});history.replaceState(null,"",a.getAttribute("href"))}));
  if(anchor){const t=document.getElementById(anchor);t&&setTimeout(()=>t.scrollIntoView(),30)}}
 window.addEventListener("hashchange",()=>{const h=location.hash.slice(1);if(current==="notes"){const p=h.split("-");const dom=p[1];const shown=$(".view-head h1");const d=DOMAINS.find(x=>x.id===dom);if(d&&shown&&shown.textContent!==d.name){current="";route()}else if(p.length>2){const t=document.getElementById(p.slice(2).join("-"));t&&t.scrollIntoView()}else if(d&&shown&&shown.textContent===d.name){}}});
@@ -1423,7 +1424,7 @@ function renderCalc(m){
 
 /* ---------- flashcards (SRS) ---------- */
 let cardShown=false;
-function renderCards(m){let filter="all",queue=[],cur=null;
+function renderCards(m){let filter="all",queue=[],cur=null,rated=0;
  m.innerHTML=`<section class="view"><div class="view-head"><span class="label">Flashcards · spaced repetition</span><h1>Recall drill</h1><p>Flip the card, then rate yourself. “Again” repeats it this session; “Good” and “Easy” push it further into the future. ${zh("翻卡後自評：「再來」本次會重現，「良好」「容易」會延後複習。")}</p></div>
  <div class="row" role="group" aria-label="Filter by domain"><button class="chip" data-f="all" aria-pressed="true">All</button>${DOMAINS.map(d=>`<button class="chip" data-f="${d.id}" aria-pressed="false">${d.short}</button>`).join("")}</div>
  <div class="readout" id="cStats"></div><div id="cStage"></div><p class="cite keys">Keys: Space = flip · 1 Again · 2 Good · 3 Easy</p><p class="cite swipe">Tap to flip · after flipping, swipe right = Good, left = Again</p></section>`;
@@ -1432,7 +1433,7 @@ function renderCards(m){let filter="all",queue=[],cur=null;
  const stats=()=>{const p=pool(),now=Date.now();const due=p.filter(c=>S.cards[c.id]&&S.cards[c.id].due<=now).length,nw=p.filter(c=>!S.cards[c.id]).length,ms=p.filter(c=>S.cards[c.id]&&S.cards[c.id].iv>=4).length;
   $("#cStats",m).innerHTML=`<div class="ro"><b>${queue.length}</b><span>in this session</span></div><div class="ro"><b>${due}</b><span>due now</span></div><div class="ro"><b>${nw}</b><span>never seen</span></div><div class="ro"><b>${ms}/${p.length}</b><span>mastered (≥4 days)</span></div>`};
  const next=()=>{cur=queue.shift();cardShown=false;const st=$("#cStage",m);
-  if(!cur){st.innerHTML=`<div class="panel stack" style="align-items:flex-start"><h3>Session done</h3><p>No cards are due in this set. Come back later, or study new cards from another domain.</p>${zh("本組沒有到期卡片。")}<button class="btn primary" id="more">Load 20 more new cards</button></div>`;$("#more",st).onclick=build;return}
+  if(!cur){st.innerHTML=`<div class="panel stack" style="align-items:flex-start"><h3>Session done</h3><p>No cards are due in this set. Come back later, or study new cards from another domain.</p>${zh("本組沒有到期卡片。")}<button class="btn primary" id="more">Load 20 more new cards</button></div>`;$("#more",st).onclick=build;if(rated){rated=0;bear("party")}return}
   const d=DOMAINS.find(x=>x.id===cur.d);const s=S.cards[cur.id];
   st.innerHTML=`<div class="stack"><div class="card-stage"><div class="fcard" id="fc" tabindex="0" role="button" aria-label="Flip card"><div class="face"><div class="meta"><span class="label">${d.short}</span><span class="label">${s?"review":"new"}</span></div><div class="q">${cur.f}</div><span style="color:var(--faint);font-size:.85rem">Tap or press Space to flip</span></div><div class="face back"><div class="meta"><span class="label">Answer</span></div><div class="q" style="font-size:1rem;color:var(--muted)">${cur.f}</div><div class="a">${cur.b}</div>${zh(cur.zh)}</div></div></div>
   <div class="srs" id="srs" hidden><button class="btn" data-r="1">Again<small>&lt;1 min</small></button><button class="btn" data-r="2">Good<small>${ivl(cur,2)}</small></button><button class="btn" data-r="3">Easy<small>${ivl(cur,3)}</small></button></div></div>`;
@@ -1444,7 +1445,7 @@ function renderCards(m){let filter="all",queue=[],cur=null;
  const rate=r=>{if(!cur)return;const s=S.cards[cur.id]||{iv:0,ef:2.5,n:0};s.n=(s.n||0)+1;
   if(r===1){s.iv=0;s.ef=Math.max(1.3,s.ef-.2);s.due=Date.now()+60e3;queue.splice(Math.min(3,queue.length),0,cur)}
   else{s.iv=nextIv(cur,r);if(r===3)s.ef=Math.min(3,s.ef+.15);s.due=Date.now()+s.iv*864e5}
-  S.cards[cur.id]=s;save();stats();next()};
+  S.cards[cur.id]=s;save();stats();rated++;bear(r===1?"again":"good");next()};
  $$("[data-f]",m).forEach(b=>b.onclick=()=>{filter=b.dataset.f;$$("[data-f]",m).forEach(x=>x.setAttribute("aria-pressed",x===b));build()});
  m._key=e=>{if(current!=="cards"||e.target.closest("input,select,textarea,button"))return;if(e.key===" "){e.preventDefault();$("#fc")&&$("#fc").click()}else if(cardShown&&["1","2","3"].includes(e.key))rate(+e.key)};
  build()}
@@ -1464,14 +1465,14 @@ function renderQuiz(m,h){quizActive=false;const pre=h.split("-")[1];let mode=pre
   $$("[data-m]",m).forEach(b=>b.onclick=()=>{mode=b.dataset.m;setup()});$$("[data-d]",m).forEach(b=>b.onclick=()=>{dom=b.dataset.d;setup()});$$("[data-n]",m).forEach(b=>b.onclick=()=>{count=+b.dataset.n;setup()});
   $("#go",m).onclick=()=>{let qs;if(mode==="exam")qs=pickBlueprint(count);else if(mode==="miss")qs=shuffle(misses());else qs=shuffle(QUIZ.filter(q=>dom==="all"||q.d===dom)).slice(0,count);
    if(!qs.length){$("#go",m).insertAdjacentHTML("afterend",`<span style="color:var(--muted)">No questions to review yet — answer some first.</span>`);return}run(qs)}};
- const run=qs=>{quizActive=true;let i=0;const ans=[];const timed=mode==="exam";const t0=Date.now(),limit=qs.length*60e3;let tick=null;
+ const run=qs=>{quizActive=true;let i=0,streak=0;const ans=[];const timed=mode==="exam";const t0=Date.now(),limit=qs.length*60e3;let tick=null;
   const finish=()=>{clearInterval(tick);quizActive=false;const right=ans.filter(a=>a.ok).length;const pct=Math.round(right/qs.length*100);
    S.runs=(S.runs||[]).concat([{at:Date.now(),mode,dom,n:qs.length,right,pct}]).slice(-30);save();
    const byD=DOMAINS.map(d=>{const a=ans.filter(x=>x.q.d===d.id);return a.length?{d,n:a.length,r:a.filter(x=>x.ok).length}:null}).filter(Boolean);
    m.innerHTML=`<section class="view"><div class="view-head"><span class="label">Results</span><h1>${right} / ${qs.length} correct · ${pct}%</h1><p>${pct>=75?"Strong. Keep mixing domains.":pct>=60?"Close to passing level. Review the misses below.":"Below target. Re-read the notes for the domains marked red, then retry your misses."} The real exam is scaled; aim for 75%+ here.</p></div>
     <div class="panel stack"><h3>By domain</h3>${byD.map(x=>`<div class="row" style="justify-content:space-between"><span>${x.d.name}</span><span class="pill ${x.r/x.n>=.75?"ok":x.r/x.n>=.6?"warn":"bad"}">${x.r}/${x.n}</span></div>`).join("")}</div>
     ${ans.filter(a=>!a.ok).length?`<div class="stack"><h2>Review misses</h2>${ans.filter(a=>!a.ok).map(a=>`<div class="panel stack"><p class="q-stem">${a.q.q}</p><p><b>Answer:</b> ${answerText(a.q)}</p><div class="explain"><span>${a.q.e}</span>${zh(a.q.z)}</div><a href="#notes-${a.q.d}">Open ${DOMAINS.find(d=>d.id===a.q.d).short} notes</a></div>`).join("")}</div>`:""}
-    <div class="row"><button class="btn primary" id="again">New quiz</button></div></section>`;$("#again",m).onclick=setup};
+    <div class="row"><button class="btn primary" id="again">New quiz</button></div></section>`;$("#again",m).onclick=setup;bear(pct>=75?"party":"hug")};
   const show=()=>{const q=qs[i];let sel=q.t==="multi"?new Set():null,checked=false;const prac=!timed;
    m.innerHTML=`<section class="view"><div class="row" style="justify-content:space-between"><span class="label">Question ${i+1} of ${qs.length} · ${DOMAINS.find(d=>d.id===q.d).short}${q.t!=="mcq"?" · "+({multi:"select all that apply",match:"matching",hot:"hot spot"})[q.t]:""}</span>${timed?`<span class="timer" id="tmr"></span>`:""}</div><div class="qbar"><i style="width:${i/qs.length*100}%"></i></div>
     <div class="panel stack"><p class="q-stem">${q.q}</p><div id="qBody"></div><div id="qExp"></div><div class="row"><button class="btn primary" id="qBtn">${q.t==="mcq"&&prac?"Choose an answer":"Check"}</button><button class="btn ghost" id="qQuit">End quiz</button></div></div></section>`;
@@ -1491,6 +1492,7 @@ function renderQuiz(m,h){quizActive=false;const pre=h.split("-")[1];let mode=pre
     if(q.t==="match")q.pairs.forEach((p,k)=>{const s=$("#mt-"+k,body);s.classList.add(s.value===p[1]?"right":"wrong");s.disabled=true});
     if(q.t==="hot")$$(".seg",body).forEach(x=>{const n=+x.dataset.seg;if(q.a.includes(n))x.setAttribute("fill","var(--ok)");else if(n===sel)x.setAttribute("fill","var(--toward)")});
     record(ok);$("#qExp",m).innerHTML=`<div class="explain"><span class="pill ${ok?"ok":"bad"}">${ok?"Correct":"Not quite"}</span>${q.t==="match"&&!ok?`<span><b>Answer:</b> ${answerText(q)}</span>`:""}<span>${q.e}</span>${zh(q.z)}</div>`;
+    streak=ok?streak+1:0;bear(ok?"correct":"wrong",$("#qExp .explain",m),streak);
     btn.textContent=i<qs.length-1?"Next question":"See results"}
    btn.onclick=()=>{if(timed){if(!answered()){btn.textContent="Choose an answer first";setTimeout(()=>btn.textContent=i<qs.length-1?"Next":"Finish",1200);return}record(isRight());i++;i<qs.length?show():finish();return}
     if(!checked){check();return}i++;i<qs.length?show():finish()};
@@ -1516,4 +1518,5 @@ route();
 
 })();
 </script>
+<script src="bears.js?v=1" defer></script>
 </body></html>

@@ -50,7 +50,7 @@ function bindSliders(root,cb){const upd=()=>{$$("input[type=range]",root).forEac
 const val=(root,id)=>parseFloat($("#"+id,root).value);
 function setVal(root,id,v){const i=$("#"+id,root);if(i){i.value=v}}
 function tutor(bear,who,en,zht){return `<div class="sim-tutor" aria-live="polite"><img src="img/${bear}.svg" alt="" aria-hidden="true"><div><p class="who">${who}</p><p class="tut-en">${en}</p>${zh(zht)}</div></div>`}
-function setTutor(el,en,zht){const t=$(".sim-tutor",el);$(".tut-en",t).textContent=en;const z=$(".zh",t);if(z)z.textContent=zht}
+function setTutor(el,en,zht){const t=$(".sim-tutor",el);$(".tut-en",t).textContent=en;const z=$(".zh",t);if(z)z.textContent=zht;try{window.RCSBear&&window.RCSBear.react("talk",t)}catch(e){}}
 function outs(list){return `<div class="sim-out" aria-live="polite">${list.map(([id,l])=>`<div><b id="${id}">–</b><span>${l}</span></div>`).join("")}</div>`}
 function setOut(root,id,t){const e=$("#"+id,root);if(e)e.textContent=t}
 function dataTable(rows){return `<table><thead><tr><th scope="col">Item</th><th scope="col">Value</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join("")}</tbody></table>`}
