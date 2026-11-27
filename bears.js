@@ -40,26 +40,25 @@ const CSS=`
 .bear-fx i{position:absolute;left:-7px;top:-7px;width:14px;opacity:0;animation:bear-heart-up 1.1s ease-out forwards}
 .bear-zzz{position:absolute;right:-4px;top:-10px;font:700 12px/1 var(--f-display,system-ui);color:var(--muted,#7a6457);display:none;pointer-events:none}
 .bear-zzz b{display:inline-block;opacity:0}
-.view-head>.bear-pair{position:absolute;right:0;top:0}
-.bear-hero>.bear-pair{position:absolute;right:16px;bottom:12px;--bw:36px}
+.view-head>.bear-pair{position:absolute;right:0;top:20px}
+@media (max-width:720px){.view-head>.bear-pair{top:0}}
+.bear-hero>.bear-pair{order:2;margin:26px auto 0;--bw:clamp(54px,9vw,74px);gap:8px;z-index:1}
+.bear-hero>.bear-pair .bear-mid{width:22px;margin-left:-11px;top:-10px}
 .bear-foot .bear-pair{--bw:46px;gap:14px}
-.bear-solo{--bw:27px;align-self:center;margin-right:6px;vertical-align:-3px}
+.bear-solo{--bw:27px;align-self:center}
 .bears-live .brand-name .bear-solo{display:inline-flex;font-size:inherit}
 .bears-live .brand-name .bear-slot{display:inline-block;font-size:inherit}
-.bears-live .bear-hero p{padding-right:88px}
-.bear-peek{position:absolute;top:-28px;right:18px;--bw:30px;pointer-events:none;gap:2px;align-items:flex-start}
+.bear-peek{position:absolute;top:-34px;right:0;--bw:30px;pointer-events:none;gap:2px;align-items:flex-start}
 .bear-peek .bear-mid{position:static;margin:0;width:13px}
 .bear-peek .bear-slot{animation:bear-peek .55s cubic-bezier(.3,1.5,.5,1) both}
 .explain.has-bear{position:relative;margin-top:30px}
 .bear-react{position:absolute;right:12px;bottom:calc(100% - 9px);--bw:46px;gap:8px;align-items:center;pointer-events:none}
-.bear-say{font:600 .8rem/1.2 var(--f-display,system-ui);color:var(--ink,#3b2a24);background:var(--butter,#ffe1a8);border:2px solid var(--ink,#3b2a24);border-radius:999px;padding:4px 10px;margin-bottom:10px;white-space:nowrap;animation:bear-pop .35s cubic-bezier(.3,1.6,.5,1) both}
-:root[data-theme="dark"] .bear-say{color:#2b1f1a}
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .bear-say{color:#2b1f1a}}
+.bear-say{font:600 .8rem/1.2 var(--f-display,system-ui);color:var(--bg,#fff);background:var(--fg,#1d1d1f);border-radius:999px;padding:5px 12px;margin-bottom:10px;white-space:nowrap;animation:bear-pop .35s cubic-bezier(.3,1.6,.5,1) both}
 .bear-say .zh{color:inherit;font-size:1em}
 body.show-zh .bear-say .en{display:none}
 .sim-tutor>.bear-slot{--bw:46px;flex:none}
-.bear-toggle{display:inline-flex;align-items:center;gap:6px;margin-top:10px;font:600 .8rem/1 var(--f-display,system-ui);color:var(--muted,#6b5548);background:var(--panel,#fff);border:2px solid var(--line,#e6c3ba);border-radius:999px;padding:8px 14px;min-height:36px;cursor:pointer}
-.bear-toggle[aria-pressed="true"]{border-color:var(--cocoa,#8a5a3c);color:var(--fg,#3b2a24)}
+.bear-toggle{display:inline-flex;align-items:center;gap:6px;margin-top:10px;font:600 .8rem/1 var(--f-display,system-ui);color:var(--muted,#6b5548);background:transparent;border:0;box-shadow:inset 0 0 0 1px var(--line,#d6d6dc);border-radius:999px;padding:8px 14px;min-height:36px;cursor:pointer}
+.bear-toggle[aria-pressed="true"]{color:var(--fg,#1d1d1f)}
 
 /* part set-up */
 .bear .b-ear,.bear .b-eyes,.bear .b-paw,.bear .b-mouth-o,.bear .b-drop,.bear .b-cheeks{transform-box:fill-box;transform-origin:50% 50%}

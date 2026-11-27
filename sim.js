@@ -10,14 +10,15 @@ const NS="http://www.w3.org/2000/svg";
 
 const CSS=`
 .sim-hub{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:12px;margin:14px 0}
-.sim-card{display:flex;gap:10px;align-items:center;padding:12px 14px;border:2px solid var(--line);border-radius:20px;background:var(--panel);color:var(--fg);text-decoration:none}
-.sim-card[aria-current="true"]{border-color:var(--away);box-shadow:0 4px 0 var(--away)}
-.sim-card b{display:block;font-family:var(--f-display)}.sim-card small{color:var(--muted)}
+.sim-card{display:flex;gap:12px;align-items:center;padding:14px 16px;border-radius:18px;background:var(--panel);color:var(--fg);text-decoration:none;box-shadow:inset 0 0 0 1px transparent;transition:box-shadow .2s,transform .2s}
+.sim-card:hover{text-decoration:none;transform:translateY(-1px)}
+.sim-card[aria-current="true"]{box-shadow:inset 0 0 0 2px var(--away)}
+.sim-card b{display:block;font-family:var(--f-display);font-weight:600}.sim-card small{display:block;color:var(--muted);line-height:1.35}.sim-card .zh{display:block}
 .sim-card .ico{flex:none;width:38px;height:38px;border-radius:12px;background:var(--panel-2);display:grid;place-items:center;font-size:1.2rem}
 .sim-mod{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
 .sim-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
 @media(max-width:820px){.sim-grid{grid-template-columns:minmax(0,1fr)}}
-.sim-fig{margin:0;min-width:0;background:var(--panel);border:2px solid var(--line);border-radius:20px;padding:10px}
+.sim-fig{margin:0;min-width:0;background:var(--panel-2);border-radius:18px;padding:12px}
 .sim-fig svg{width:100%!important;max-width:540px!important;margin:0 auto;height:auto;display:block;font-family:var(--f-body)}
 #pv-wig,#dp-spec{max-width:none!important}
 .sim-fig figcaption{font-size:.8rem;color:var(--muted);margin-top:4px}
@@ -28,16 +29,16 @@ const CSS=`
 .sim-dash{stroke-dasharray:5 4}.sim-cur{stroke:var(--fg);stroke-width:1.5;stroke-dasharray:3 3}
 .sim-dot{fill:var(--toward);stroke:var(--panel);stroke-width:2}
 .sim-out{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px}
-.sim-out div{background:var(--panel-2);border-radius:14px;padding:8px 10px}
+.sim-out div{background:var(--panel-2);border-radius:14px;padding:10px 12px}
 .sim-out b{display:block;font-family:var(--f-mono);font-size:1.05rem}.sim-out span{font-size:.75rem;color:var(--muted)}
-.sim-tutor{display:flex;gap:10px;align-items:flex-start;background:var(--panel);border:2px dashed var(--blush);border-radius:20px;padding:10px 12px}
+.sim-tutor{display:flex;gap:12px;align-items:flex-start;background:var(--away-soft);border-radius:18px;padding:12px 14px}
 .sim-tutor img{width:44px;height:40px;flex:none}
-.sim-tutor p{margin:0}.sim-tutor .who{font-family:var(--f-display);font-weight:700;color:var(--cocoa);font-size:.85rem}
-.sim-explain{line-height:1.6}.sim-explain li{margin:4px 0}
-.sim-warn{display:inline-block;font-size:.72rem;font-weight:800;padding:1px 8px;border-radius:999px;background:var(--warn-soft);color:var(--warn);border:1px solid currentColor}
+.sim-tutor p{margin:0}.sim-tutor .who{font-family:var(--f-display);font-weight:600;color:var(--away);font-size:.82rem}
+.sim-explain{line-height:1.6;background:var(--panel-2);border-radius:18px;padding:18px}.sim-explain li{margin:4px 0}
+.sim-warn{display:inline-block;font-size:.72rem;font-weight:600;padding:2px 9px;border-radius:999px;background:var(--warn-soft);color:var(--warn)}
 .sim-note{font-size:.8rem;color:var(--muted)}
 .sim-eq{font-family:var(--f-mono);background:var(--panel-2);border-radius:12px;padding:8px 10px;overflow-x:auto;font-size:.86rem}
-.sim-sev{display:flex;height:16px;border-radius:999px;overflow:hidden;border:1px solid var(--line)}
+.sim-sev{display:flex;height:10px;border-radius:999px;overflow:hidden}
 .sim-sev i{display:block}
 details.sim-data summary{cursor:pointer;font-weight:700}
 details.sim-data table{font-size:.82rem}
@@ -113,7 +114,7 @@ function modPV(el){
  <figure class="sim-fig"><svg id="pv-wig" viewBox="0 0 480 420" role="img" aria-labelledby="pv-wig-t"><title id="pv-wig-t">Wiggers diagram</title></svg><figcaption>Wiggers diagram: pressures, LV volume, ECG and valve Doppler on one time axis. ${zh("Wiggers 圖：壓力、容積、心電圖及瓣膜多普勒同一時間軸")}</figcaption></figure></div>
  ${outs([["pv-o-edv","EDV mL"],["pv-o-esv","ESV mL"],["pv-o-sv","Total SV mL"],["pv-o-fsv","Forward SV mL"],["pv-o-ef","EF %"],["pv-o-pes","LV end-systolic P"],["pv-o-edp","LVEDP mmHg"],["pv-o-cp","Ea/Ees coupling"]])}
  ${tutor("bubu","Bubu says · 布布話你知","Drag the time slider: the red dot on the loop and the dashed line on the Wiggers diagram move together.","拉動時間滑桿：PV 環上的紅點與 Wiggers 圖上的虛線同步移動。")}
- <div class="panel sim-explain"><h3>Key ideas</h3><ul>
+ <div class="sim-explain"><h3>Key ideas</h3><ul>
  <li>The loop runs counter-clockwise: <b>filling</b> along the EDPVR → <b>isovolumic contraction</b> (both valves shut, volume fixed) → <b>ejection</b> → <b>isovolumic relaxation</b>. ${zh("逆時針：充盈 → 等容收縮 → 射血 → 等容舒張。")}</li>
  <li><b>Ees</b> (ESPVR slope) is a load-independent index of contractility; <b>Ea</b> ≈ Pes/SV reflects afterload. ESV is set where the two lines meet. ${zh("Ees 代表收縮力，Ea 代表後負荷，兩線交點決定 ESV。")}</li>
  <li>A steeper <b>EDPVR</b> (stiff LV) means a higher LVEDP for the same volume → high E/e′, LA enlargement. ${zh("EDPVR 越陡，同樣容積下 LVEDP 越高。")}</li>
@@ -190,7 +191,7 @@ function modPISA(el){
  <div><span class="label">Severity (primary MR, ASE 2017)</span><div class="sim-sev" aria-hidden="true"><i style="width:25%;background:var(--ok-soft)"></i><i style="width:25%;background:var(--warn-soft)"></i><i style="width:50%;background:var(--toward-soft)"></i></div><div id="pi-mark" class="sim-note"></div></div>
  ${outs([["pi-o-r","Measured r (cm)"],["pi-o-flow","Flow (mL/s)"],["pi-o-vmax","MR Vmax (m/s)"],["pi-o-eroa","EROA (cm²)"],["pi-o-rv","RVol (mL)"],["pi-o-g","Grade"]])}
  ${tutor("dudu","Dudu says · 一二話你知","Lower the aliasing velocity (baseline shift toward the jet): the shell grows, so r is easier to measure — but EROA stays the same.","降低混疊速度（基線向射流方向移）：半球變大、r 較易量度，但 EROA 不變。")}
- <div class="panel sim-explain"><h3>Key ideas</h3><ul>
+ <div class="sim-explain"><h3>Key ideas</h3><ul>
  <li>Flow is conserved: all blood crossing the hemisphere (2πr² × Va) must pass through the orifice (EROA × Vmax). ${zh("流量守恆：通過半球的流量等於通過反流口的流量。")}</li>
  <li>Measure r at mid-systole, from the first aliasing line to the orifice, zoomed, with baseline shifted toward the jet (Va ≈ 30–40 cm/s). ${zh("收縮中期量度，放大影像並把基線移向射流方向。")}</li>
  <li>Pitfalls: non-hemispheric (flattened) shells, eccentric jets, constrained by walls, mid/late-systolic MR (use the same frame for r and Vmax). ${zh("陷阱：半球扁平、偏心射流、受壁限制、收縮中晚期 MR。")}</li>
@@ -231,7 +232,7 @@ function modDoppler(el){
  <div class="sim-eq" id="dp-eq" aria-live="polite"></div>
  ${outs([["dp-o-fd","Doppler shift (kHz)"],["dp-o-vm","Displayed v (m/s)"],["dp-o-err","Underestimate %"],["dp-o-ny","Nyquist (m/s)"],["dp-o-prfmax","Max PRF at depth (kHz)"],["dp-o-al","Aliasing?"]])}
  ${tutor("bubu","Bubu says · 布布話你知","Aliasing? Try: lower the baseline, raise the scale (PRF), lower f₀, reduce depth, or switch to CW.","出現混疊？試：移動基線、提高 PRF、降低發射頻率、減少深度或改用 CW。")}
- <div class="panel sim-explain"><h3>Key ideas</h3><ul>
+ <div class="sim-explain"><h3>Key ideas</h3><ul>
  <li>Doppler equation: f<sub>D</sub> = 2 f₀ v cos θ / c. Doubling f₀ doubles the shift — and halves the Nyquist velocity. ${zh("多普勒方程：f₀ 加倍，頻移加倍，Nyquist 速度減半。")}</li>
  <li>Nyquist limit = PRF ÷ 2. Deeper gates force a lower PRF (≈77 ÷ depth kHz), so deep high velocities alias. ${zh("Nyquist ＝ PRF ÷ 2；越深 PRF 越低，越易混疊。")}</li>
  <li><b>PW</b>: range-specific but aliases. <b>HPRF</b>: several gates in flight → higher limit but range ambiguity. <b>CW</b>: no aliasing, no range resolution. ${zh("PW 有深度定位但會混疊；HPRF 提高極限但有深度模糊；CW 不混疊但無深度定位。")}</li>
@@ -279,7 +280,7 @@ function modAS(el){
  <div class="sim-eq" id="as-eq" aria-live="polite"></div>
  ${outs([["as-o-sv","SV (mL)"],["as-o-svi","SVi (mL/m²)"],["as-o-vmax","AV Vmax (m/s)"],["as-o-mg","Mean gradient"],["as-o-ava","AVA (cm²)"],["as-o-dvi","DVI"],["as-o-cls","Category"]])}
  ${tutor("dudu","Dudu says · 一二話你知","Low SV hides a tight valve: the gradient can look 'moderate'. Press dobutamine to see whether AVA stays small.","低每搏量會掩蓋嚴重狹窄，壓差看似中度。按多巴酚丁胺看看 AVA 是否仍細小。")}
- <div class="panel sim-explain"><h3>Key ideas</h3><ul>
+ <div class="sim-explain"><h3>Key ideas</h3><ul>
  <li>Velocity and gradient depend on flow; AVA (continuity) describes the orifice. Discordance (AVA ≤1.0 but mean &lt;40 mmHg) → check flow: SVi &lt;35 mL/m² = low flow. ${zh("壓差受流量影響；AVA 描述瓣口。AVA ≤1.0 但平均壓差 &lt;40 → 檢查流量，SVi &lt;35 為低流量。")}</li>
  <li>Classical low-flow, low-gradient AS with low EF → low-dose DSE: true severe if AVA stays ≤1.0 cm² with mean ≥40 mmHg (or Vmax ≥4 m/s); pseudo-severe if AVA rises &gt;1.0. Flow reserve = SV ↑ ≥20%. ${zh("低流量低壓差 AS（EF 低）做低劑量 DSE：AVA 仍 ≤1.0 且平均 ≥40 為真嚴重；AVA &gt;1.0 為假性嚴重。")}</li>
  <li>Severe AS (ASE/EACVI 2017; ACC/AHA 2020): Vmax ≥4 m/s, mean ≥40 mmHg, AVA ≤1.0 cm² (AVAi ≤0.6 cm²/m²), DVI ≤0.25. ${zh("嚴重 AS：Vmax ≥4、平均 ≥40、AVA ≤1.0、DVI ≤0.25。")}</li>
